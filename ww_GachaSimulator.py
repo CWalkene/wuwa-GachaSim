@@ -607,7 +607,6 @@ def build_and_open_chart(
     target_weapon: int,
     average: float,
     mode_pulls: int,
-    p90_pulls: int,
     max_pulls: int,
     theoretical_max: int,
 ) -> Path:
@@ -650,7 +649,6 @@ def build_and_open_chart(
 
     add_marker(average, f'期望: {average:.2f}', 'orange', 1.04)
     add_marker(mode_pulls, f'众数: {mode_pulls}', 'green', 1.11)
-    add_marker(p90_pulls, f'P90: {p90_pulls}', 'purple', 1.04, dash='dot')
     add_marker(max_pulls, f'模拟最大: {max_pulls}', 'black', 1.04, dash='solid')
     if max_pulls < theoretical_max:
         add_marker(theoretical_max, f'理论最大: {theoretical_max}', 'gray', 1.11, dash='solid')
@@ -796,7 +794,7 @@ def main() -> None:
     values, counts = np.unique(pulls_arr, return_counts=True)
     mode_pulls = int(values[np.argmax(counts)])
     max_pulls = int(values[-1])
-    p50_pulls, p90_pulls, p95_pulls = (int(x) for x in np.percentile(pulls_arr, [50, 90, 95]))
+    p50_pulls = int(np.percentile(pulls_arr, 50))
     cumulative_probs = np.cumsum(counts) / SIMULATION_COUNT * 100.0
 
     theoretical_max = compute_theoretical_max(
@@ -820,7 +818,6 @@ def main() -> None:
             target_weapon,
             average,
             mode_pulls,
-            p90_pulls,
             max_pulls,
             theoretical_max,
         )
@@ -835,8 +832,6 @@ def main() -> None:
     print(f'期望抽数：{average:.2f} (约 {int(average * 160):,} 星声)')
     print(f'中位数 (P50)：{p50_pulls} (约 {p50_pulls * 160:,} 星声)')
     print(f'众数抽数：{mode_pulls} (约 {mode_pulls * 160:,} 星声)')
-    print(f'90% 置信 (P90)：{p90_pulls} (约 {p90_pulls * 160:,} 星声)')
-    print(f'95% 置信 (P95)：{p95_pulls} (约 {p95_pulls * 160:,} 星声)')
     print(f'模拟最大抽数：{max_pulls} (约 {max_pulls * 160:,} 星声)')
     print(f'理论最大抽数：{theoretical_max} (约 {theoretical_max * 160:,} 星声)')
     print('（注：已计入余波珊瑚 360 兑换限定共鸣链，当期最多 2 个；不折算剩余珊瑚 8:1 换抽）')
